@@ -1,29 +1,21 @@
 import { useState } from 'react';
-import { Reveal } from '../components/Reveal';
 import { SectionHead } from '../components/SectionHead';
 import { SKILL_CATEGORIES } from '../data/content';
-
 export function Skills() {
   const [activeId, setActiveId] = useState(SKILL_CATEGORIES[0].id);
   const active = SKILL_CATEGORIES.find((c) => c.id === activeId) ?? SKILL_CATEGORIES[0];
   const ActiveIcon = active.icon;
-
   return (
     <section id="skills" className="section section--alt">
-      <span className="sec-tick" aria-hidden="true" />
       <div className="container">
-        <SectionHead
-          eyebrow="Skills"
-          title={
-            <>
-              A working <em>toolkit</em>, by discipline
-            </>
-          }
-          sub="Not a list of percentages — a map of what I reach for, grouped by the kind of work where each skill earns its keep."
-        />
-
+        <SectionHead eyebrow="Skills" title="Technical skills" />
         <div className="skills__grid">
-          <div className="skills__cats" role="tablist" aria-label="Skill disciplines" aria-orientation="vertical">
+          <div
+            className="skills__cats"
+            role="tablist"
+            aria-label="Skill disciplines"
+            aria-orientation="vertical"
+          >
             {SKILL_CATEGORIES.map((cat) => {
               const Icon = cat.icon;
               const isActive = cat.id === activeId;
@@ -33,7 +25,23 @@ export function Skills() {
                   type="button"
                   role="tab"
                   aria-selected={isActive}
-                  aria-controls={`panel-${cat.id}`}
+                  aria-controls="discipline"
+                  tabIndex={isActive ? 0 : -1}
+                  onKeyDown={(event) => {
+                    const count = SKILL_CATEGORIES.length;
+                    const index = SKILL_CATEGORIES.indexOf(cat);
+                    const keys: Record<string, number> = {
+                      ArrowUp: (index + count - 1) % count,
+                      ArrowDown: (index + 1) % count,
+                      Home: 0,
+                      End: count - 1,
+                    };
+                    if (!(event.key in keys)) return;
+                    event.preventDefault();
+                    const next = SKILL_CATEGORIES[keys[event.key]];
+                    setActiveId(next.id);
+                    document.getElementById('tab-' + next.id)?.focus();
+                  }}
                   id={`tab-${cat.id}`}
                   className={`skills__cat${isActive ? ' skills__cat--active' : ''}`}
                   onClick={() => setActiveId(cat.id)}
@@ -46,11 +54,11 @@ export function Skills() {
               );
             })}
           </div>
-
           <div
             className="skills__panel"
             role="tabpanel"
-            id={`panel-${active.id}`}
+            id="discipline"
+            tabIndex={0}
             aria-labelledby={`tab-${active.id}`}
             key={active.id}
           >
@@ -60,22 +68,19 @@ export function Skills() {
               </span>
               {active.label}
             </span>
-
             <div className="skills__nodes">
-              {active.nodes.map((node, idx) => {
+              {active.nodes.map((node) => {
                 const NodeIcon = node.icon;
                 return (
-                  <Reveal key={node.name} delay={idx * 45}>
-                    <div className="skill-node">
-                      <span className="tile">
-                        <NodeIcon size={17} />
-                      </span>
-                      <div>
-                        <span className="skill-node__name">{node.name}</span>
-                        <span className="skill-node__tag">{node.tag}</span>
-                      </div>
+                  <div key={node.name} className="skill-node">
+                    <span className="tile">
+                      <NodeIcon size={17} />
+                    </span>
+                    <div>
+                      <span className="skill-node__name">{node.name}</span>
+                      <span className="skill-node__tag">{node.tag}</span>
                     </div>
-                  </Reveal>
+                  </div>
                 );
               })}
             </div>

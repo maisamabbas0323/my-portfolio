@@ -1,105 +1,49 @@
-import { Reveal } from './Reveal';
-import {
-  IconArrowUp,
-  IconGitHub,
-  IconMail,
-  IconLinkedIn,
-} from './icons';
-import { NAV_ITEMS, SITE, type SectionId } from '../data/content';
+import { useState } from 'react';
+import { IconArrowUp } from './icons';
+import { NAV_ITEMS, SITE } from '../data/content';
+import { SocialDock } from './SocialDock';
 
-type FooterProps = {
-  onNavigate: (id: SectionId) => void;
-};
+export function Footer() {
+  const [feedback, setFeedback] = useState('');
 
-export function Footer({ onNavigate }: FooterProps) {
-  const year = new Date().getFullYear();
+  async function copyEmail() {
+    try {
+      await navigator.clipboard.writeText(SITE.email);
+      setFeedback('Email address copied');
+    } catch {
+      setFeedback('Select the address above to copy it manually.');
+    }
+  }
 
   return (
-    <footer className="footer">
-      <div className="container">
-        <div className="footer__grid">
-          <div className="footer__brand">
-            <Reveal>
-              <div className="footer__mono">
-                <span className="footer__logo" aria-hidden="true">
-                  MA
-                </span>
-                <span>
-                  <strong className="mono" style={{ color: 'var(--text-1)', fontSize: 13.5 }}>
-                    Maisam Abbas
-                  </strong>
-                  <span
-                    className="mono"
-                    style={{ display: 'block', color: 'var(--text-3)', fontSize: 11.5 }}
-                  >
-                    Software Engineer
-                  </span>
-                </span>
-              </div>
-            </Reveal>
-            <Reveal delay={60}>
-              <p>
-                Building intelligent systems, developer tools, and the occasional experiment that
-                quietly turns into something useful.
-              </p>
-            </Reveal>
+    <footer className="container">
+      <div className="closing">
+        <div>
+          <h2>Get in touch</h2>
+          <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+          <div className="contact-tools">
+            <button type="button" onClick={copyEmail}>
+              Copy email
+            </button>
+            <SocialDock />
           </div>
-
-          <nav className="footer__col" aria-label="Footer navigation">
-            <h4>Jump to</h4>
-            <div className="footer__links">
-              {NAV_ITEMS.slice(0, 5).map((item) => (
-                <a key={item.id} href={`#${item.id}`} onClick={() => onNavigate(item.id)}>
-                  {item.label}
-                </a>
-              ))}
-            </div>
-          </nav>
-
-          <div className="footer__col">
-            <h4>Elsewhere</h4>
-            <div className="footer__social">
-              <a
-                href={SITE.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                title="GitHub"
-                aria-label="GitHub"
-              >
-                <IconGitHub size={18} />
-              </a>
-              <a
-                href="https://linkedin.com/in/maisam-abbas-a230503a6"
-                target="_blank"
-                rel="noopener noreferrer"
-                title="LinkedIn"
-                aria-label="LinkedIn"
-              >
-                <IconLinkedIn size={17} />
-              </a>
-              <a href={`mailto:${SITE.email}`} title="Email" aria-label="Email">
-                <IconMail size={18} />
-              </a>
-            </div>
-            <a
-              className="btn btn--ghost btn--small"
-              href="#home"
-              onClick={() => onNavigate('home')}
-            >
-              Back to top
-              <IconArrowUp size={14} />
+          <p className="feedback" role="status">
+            {feedback}
+          </p>
+        </div>
+        <nav aria-label="Footer">
+          {NAV_ITEMS.map((item) => (
+            <a key={item.id} href={`#${item.id}`}>
+              {item.label}
             </a>
-          </div>
-        </div>
-
-        <div className="footer__colophon">
-          <span className="rule" aria-hidden="true" />
-          <span className="footer__diamond" aria-hidden="true" />
-          <span>
-            © {year} {SITE.name} — designed &amp; built with intent
-          </span>
-          <span className="rule rule--r" aria-hidden="true" />
-        </div>
+          ))}
+        </nav>
+      </div>
+      <div className="credit">
+        © {new Date().getFullYear()} {SITE.name}
+        <a href="#home">
+          Back to top <IconArrowUp size={15} />
+        </a>
       </div>
     </footer>
   );

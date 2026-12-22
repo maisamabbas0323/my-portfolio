@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://my-portfolio-blond-ten-17.vercel.app/sitemap.xml

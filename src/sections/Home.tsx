@@ -1,103 +1,51 @@
-import { Reveal } from '../components/Reveal';
 import { SocialDock } from '../components/SocialDock';
-import { IconArrowUpRight, IconChevronDown } from '../components/icons';
-import { SITE, type SectionId } from '../data/content';
-import profile from '../assets/profile.webp';
+import { IconArrowUpRight, IconArrowRight, IconMapPin } from '../components/icons';
+import { SITE } from '../data/content';
 
-type HomeProps = {
-  onNavigate: (id: SectionId) => void;
-};
-
-export function Home({ onNavigate }: HomeProps) {
-  const scrollTo = (id: SectionId) => () => onNavigate(id);
-
+export function Home() {
   return (
-    <section id="home" aria-label="Introduction">
-      <div className="hero">
-        <div className="container">
-          <div className="hero__grid">
-            <div className="hero__content">
-              <Reveal>
-                <p className="hero__topline">
-                  Portfolio <b>© 2026</b> — Software Engineer
-                </p>
-              </Reveal>
-
-              <Reveal delay={60}>
-                <h1 className="hero__name">
-                  <span className="line">
-                    <span className="hero__wave">Hi,</span>{' '}
-                    I&apos;m Maisam
-                  </span>
-                  <span className="line">
-                    <em>Abbas.</em>
-                  </span>
-                </h1>
-              </Reveal>
-
-              <Reveal delay={120}>
-                <p className="hero__role">Software Engineer &amp; Builder</p>
-              </Reveal>
-
-              <Reveal delay={160}>
-                <p className="hero__lede">
-                  I build <strong>intelligent systems</strong>, developer tools and modern web
-                  platforms — working at the intersection of <strong>software engineering</strong>,
-                  cloud systems and practical <strong>AI applications</strong>.
-                </p>
-              </Reveal>
-
-              <Reveal delay={220}>
-                <div className="hero__cta">
-                  <button type="button" className="btn btn--solid" onClick={scrollTo('works')}>
-                    See my work
-                    <IconArrowUpRight size={16} />
-                  </button>
-                  <a className="btn btn--ghost" href={SITE.resumeUrl} target="_blank" rel="noopener noreferrer">
-                    View resume
-                  </a>
-                </div>
-              </Reveal>
-
-              <Reveal delay={280}>
-                <p className="hero__facts">
-                  Open to opportunities — based in {SITE.location}.
-                </p>
-              </Reveal>
-
-              <Reveal delay={340}>
-                <SocialDock />
-              </Reveal>
-            </div>
-
-            <div className="hero__visual">
-              <Reveal variant="scale" delay={180}>
-                <div className="portrait">
-                  <div className="portrait__halo" aria-hidden="true" />
-                  <div className="portrait__disc" aria-hidden="true" />
-                  <div className="portrait__frame">
-                    <img src={profile} alt="Portrait of Maisam Abbas" width="1254" height="1254" />
-                  </div>
-                </div>
-              </Reveal>
-            </div>
-          </div>
+    <section id="home" className="container hero" aria-label="Introduction">
+      <div className="intro">
+        <p className="availability">Open to opportunities</p>
+        <h1>
+          Maisam
+          <br />
+          Abbas<span>.</span>
+        </h1>
+        <p className="role">{SITE.role} &amp; Builder</p>
+      </div>
+      <div className="summary">
+        <p>
+          I build intelligent systems, developer tools and modern web platforms — working at the
+          intersection of software engineering, cloud systems and practical AI applications.
+        </p>
+        <div className="actions">
+          <a className="btn solid" href="#works">
+            See my work <IconArrowRight size={17} />
+          </a>
+          <a className="btn" href={SITE.resumeUrl} target="_blank" rel="noopener noreferrer">
+            View resume <IconArrowUpRight size={16} />
+          </a>
         </div>
       </div>
-
-      <div className="container">
-        <Reveal delay={200}>
-          <button
-            type="button"
-            className="scroll-hint"
-            onClick={scrollTo('about')}
-            aria-label="Continue to About"
-          >
-            Scroll
-            <IconChevronDown size={16} />
-          </button>
-        </Reveal>
-      </div>
+      <figure>
+        <img
+          src="./maisam.webp"
+          srcSet="./maisam-small.webp 640w, ./maisam.webp 960w"
+          sizes="(max-width: 610px) 89vw, (max-width: 767px) 544px, (max-width: 991px) 38vw, min(35vw, 451px)"
+          alt="Portrait of Maisam Abbas"
+          width="960"
+          height="960"
+          fetchPriority="high"
+        />
+        <figcaption>
+          <span>
+            <IconMapPin size={16} />
+            {SITE.location}
+          </span>
+          <SocialDock size={18} />
+        </figcaption>
+      </figure>
     </section>
   );
 }

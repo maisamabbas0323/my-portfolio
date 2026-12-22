@@ -120,11 +120,11 @@ export type NavItem = {
 
 export const NAV_ITEMS: NavItem[] = [
   { id: 'home', label: 'Home', icon: IconHome },
+  { id: 'works', label: 'Projects', icon: IconFolder },
   { id: 'about', label: 'About', icon: IconAbout },
+  { id: 'skills', label: 'Skills', icon: IconDiamond },
   { id: 'education', label: 'Education', icon: IconGradCap },
   { id: 'achievements', label: 'Achievements', icon: IconAward },
-  { id: 'works', label: 'Works', icon: IconFolder },
-  { id: 'skills', label: 'Skills', icon: IconDiamond },
   { id: 'resume', label: 'Resume', icon: IconResumeDoc },
 ];
 
@@ -371,4 +371,11 @@ export const ABOUT_STORY: { lead: string; body: string[] } = {
     'Most days you will find me writing Python or TypeScript, wiring up React interfaces, experimenting with local LLM models, or poking at cloud infrastructure on AWS and Supabase. I care about the foundations — Linux, networking, how systems really behave under load — because the details almost always matter.',
     "These days I'm focused on AI applications and agent workflows, developer tooling, and clean web platforms. I like projects that solve a real problem, teach me something, and end up being useful to someone.",
   ],
+};
+export const FEATURED_PROJECT = {
+  name: 'Ghost Reel',
+  url: `${SITE.github}/ghostreel`,
+  description: 'Ghost Reel helps documentary creators research a story, write a script and narrate it from their phone.',
+  detail: 'The app connects directly to Google AI Studio and ElevenLabs using the creator’s own API keys. It runs without a separate backend.',
+  language: 'TypeScript',
 };

@@ -1,109 +1,72 @@
-import { useEffect, useState } from 'react';
-import { NAV_ITEMS, type SectionId } from '../data/content';
-import { MenuIcon, CloseIcon } from './icons';
+import { useEffect, useRef, useState } from 'react';
+import { NAV_ITEMS, SITE, type SectionId } from '../data/content';
+import { MenuIcon, CloseIcon, IconArrowUpRight } from './icons';
 
-type TopNavProps = {
-  active: SectionId;
-  onNavigate: (id: SectionId) => void;
-};
-
-export function TopNav({ active, onNavigate }: TopNavProps) {
-  /* scrolled state — adds a subtle border/shadow once the page moves */
-  const [scrolled, setScrolled] = useState(false);
-  /* mobile dropdown open state */
-  const [menuOpen, setMenuOpen] = useState(false);
+export function TopNav({ active }: { active: SectionId }) {
+  const [open, setOpen] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const header = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  /* close the mobile menu when the active section changes, and on Escape */
-  useEffect(() => {
-    setMenuOpen(false);
-  }, [active]);
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMenuOpen(false);
+    if (!open) return;
+    const close = () => setOpen(false);
+    const outside = (event: Event) => {
+      if (!header.current?.contains(event.target as Node)) close();
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, []);
-
-  const navigate = (id: SectionId) => (event: { preventDefault: () => void }) => {
-    event.preventDefault();
-    setMenuOpen(false);
-    onNavigate(id);
-  };
+    const desktop = matchMedia('(min-width: 62rem)');
+    desktop.addEventListener('change', close);
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('focusin', outside);
+    return () => {
+      desktop.removeEventListener('change', close);
+      document.removeEventListener('pointerdown', outside);
+      document.removeEventListener('focusin', outside);
+    };
+  }, [open]);
 
   return (
     <header
-      className={`topnav${scrolled ? ' topnav--scrolled' : ''}${menuOpen ? ' topnav--menu-open' : ''}`}
-      aria-label="Primary"
+      className="topnav"
+      ref={header}
+      onKeyDown={(event) => {
+        if (open && event.key === 'Escape') {
+          setOpen(false);
+          toggle.current?.focus();
+        }
+      }}
+      onClick={(event) => {
+        if ((event.target as Element).closest('a')) setOpen(false);
+      }}
     >
-      <div className="container topnav__inner">
-        <a
-          href="#home"
-          className="topnav__brand"
-          onClick={navigate('home')}
-          aria-label="Go to home"
-        >
-          MA
+      <div className="container bar">
+        <a href="#home" aria-label="Maisam Abbas home">
+          <img src="./favicon.svg" width="48" height="48" alt="" />
         </a>
-        <nav className="topnav__links" aria-label="Sections">
-          {NAV_ITEMS.map((item) => {
-            const isActive = item.id === active;
-            return (
-              <a
-                key={item.id}
-                href={`#${item.id}`}
-                className={`topnav__link${isActive ? ' topnav__link--active' : ''}`}
-                onClick={navigate(item.id)}
-                aria-current={isActive ? 'true' : undefined}
-              >
-                {item.label}
-              </a>
-            );
-          })}
-        </nav>
-        {/* mobile menu toggle — only visible via CSS on small screens */}
         <button
-          type="button"
-          className="topnav__menu-btn"
-          aria-expanded={menuOpen}
-          aria-controls="mobile-menu"
-          aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-          onClick={() => setMenuOpen((v) => !v)}
+          ref={toggle}
+          className="toggle"
+          aria-expanded={open}
+          aria-controls="sections"
+          aria-label={open ? 'Close menu' : 'Open menu'}
+          onClick={() => setOpen(!open)}
         >
-          {menuOpen ? <CloseIcon size={20} /> : <MenuIcon size={20} />}
+          {open ? <CloseIcon /> : <MenuIcon />}
         </button>
-      </div>
-
-      {/* mobile dropdown menu */}
-      <nav
-        id="mobile-menu"
-        className="topnav__mobile"
-        aria-label="Sections"
-        hidden={!menuOpen}
-      >
-        {NAV_ITEMS.map((item) => {
-          const isActive = item.id === active;
-          return (
+        <nav id="sections" aria-label="Sections" className={open ? 'open' : ''}>
+          {NAV_ITEMS.map((item) => (
             <a
               key={item.id}
               href={`#${item.id}`}
-              className={`topnav__mobile-link${isActive ? ' topnav__mobile-link--active' : ''}`}
-              onClick={navigate(item.id)}
-              aria-current={isActive ? 'true' : undefined}
+              aria-current={active === item.id ? 'location' : undefined}
             >
               {item.label}
             </a>
-          );
-        })}
-      </nav>
+          ))}
+        </nav>
+        <a className="contact" href={`mailto:${SITE.email}`}>
+          Get in touch <IconArrowUpRight size={16} />
+        </a>
+      </div>
     </header>
   );
 }

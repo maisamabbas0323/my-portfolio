@@ -1,4 +1,3 @@
-import { useCallback } from 'react';
 import { TopNav } from './components/TopNav';
 import { Footer } from './components/Footer';
 import { Home } from './sections/Home';
@@ -9,47 +8,28 @@ import { Works } from './sections/Works';
 import { Skills } from './sections/Skills';
 import { Resume } from './sections/Resume';
 import { useScrollSpy } from './hooks';
-import type { SectionId } from './data/content';
+import { NAV_ITEMS } from './data/content';
 
-const SECTION_IDS: readonly SectionId[] = [
-  'home',
-  'about',
-  'education',
-  'achievements',
-  'works',
-  'skills',
-  'resume',
-];
+const SECTION_IDS = NAV_ITEMS.map((item) => item.id);
 
 export default function App() {
   const active = useScrollSpy(SECTION_IDS);
-
-  const navigate = useCallback((id: SectionId) => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-    el.scrollIntoView({
-      behavior: reduce.matches ? 'auto' : 'smooth',
-      block: 'start',
-    });
-  }, []);
-
   return (
-    <div className="shell">
-      <TopNav active={active} onNavigate={navigate} />
-
-      <div className="shell__inner">
-        <main>
-          <Home onNavigate={navigate} />
-          <About />
-          <Education />
-          <Achievements />
-          <Works />
-          <Skills />
-          <Resume />
-        </main>
-        <Footer onNavigate={navigate} />
-      </div>
-    </div>
+    <>
+      <a href="#main" className="skip">
+        Skip to content
+      </a>
+      <TopNav active={active} />
+      <main id="main" tabIndex={-1}>
+        <Home />
+        <Works />
+        <About />
+        <Skills />
+        <Education />
+        <Achievements />
+        <Resume />
+      </main>
+      <Footer />
+    </>
   );
 }

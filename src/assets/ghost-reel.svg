@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 480" fill="none">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#233645"/>
+      <stop offset=".54" stop-color="#db9364"/>
+      <stop offset="1" stop-color="#f7cb8a"/>
+    </linearGradient>
+    <pattern id="holes" width="32" height="20" patternUnits="userSpaceOnUse">
+      <rect x="6" y="3" width="16" height="11" rx="2" fill="#c8a57c"/>
+    </pattern>
+    <g id="ridge">
+      <path fill="#af6951" d="M0 202 94 136 169 193 246 168 292 188 315 183 383 226 491 148 527 167 557 152 645 210 840 113V480H0Z"/>
+      <path fill="#784947" d="M0 271 139 205 197 230 302 196 380 244 443 213 469 226 554 194 648 234 737 176 840 197V480H0Z"/>
+      <path fill="#473740" d="M0 184 46 209 78 203 200 257 231 251 323 278 375 267 491 291 563 267 634 225 678 235 840 144V480H0Z"/>
+      <path fill="#23303a" d="M0 202 139 254 188 287 336 309 407 334 532 299 582 289 621 270 700 249 840 197V480H0Z"/>
+      <path fill="#111b22" d="M0 281 76 298 202 349 314 374 407 386 568 353 667 307 710 301 840 243V480H0Z"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H840V480H0Z"/>
+  <circle cx="397" cy="188" r="80" fill="#ffda9a"/>
+  <use href="#ridge"/>
+  <path stroke="#ffe6bb" stroke-width="2" d="M97 129V90H138M702 90H743V129M97 351V390H138M702 390H743V351"/>
+  <path stroke="#362c30" stroke-width="3" stroke-linecap="round" d="M551 116q10-3 16 5 3-9 14-10M598 142q7-3 12 3 3-7 11-8M519 131q6 0 10 5 2-6 8-7"/>
+  <path fill="#101112" d="M0 0H840V42H0ZM0 438H840V480H0Z"/>
+  <path fill="url(#holes)" d="M0 10H840V30H0ZM0 450H840V470H0Z"/>
+</svg>

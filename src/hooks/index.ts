@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 /* ------------------------------------------------------------------ */
 /* Scroll spy — which section is currently in view                     */
@@ -22,8 +22,7 @@ export function useScrollSpy<T extends string>(ids: readonly T[]): T {
         if (rect.top <= probe) current = id;
       }
       const nearBottom =
-        window.innerHeight + window.scrollY >=
-        document.documentElement.scrollHeight - 4;
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
       if (nearBottom) current = ids[ids.length - 1];
       setActive(current);
     };
@@ -48,42 +47,6 @@ export function useScrollSpy<T extends string>(ids: readonly T[]): T {
 }
 
 /* ------------------------------------------------------------------ */
-/* In-view detection for scroll reveals                                */
-/* ------------------------------------------------------------------ */
-
-export function useInView<T extends HTMLElement>(
-  options?: { threshold?: number; rootMargin?: string; once?: boolean },
-) {
-  const { threshold = 0.15, rootMargin = '0px 0px -40px 0px', once = true } = options ?? {};
-  const ref = useRef<T>(null);
-  const [inView, setInView] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    if (typeof IntersectionObserver === 'undefined') {
-      setInView(true);
-      return;
-    }
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setInView(true);
-          if (once) io.disconnect();
-        } else if (!once) {
-          setInView(false);
-        }
-      },
-      { threshold, rootMargin },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, [threshold, rootMargin, once]);
-
-  return { ref, inView };
-}
-
-/* ------------------------------------------------------------------ */
 /* GitHub repositories                                                 */
 /* ------------------------------------------------------------------ */
 
@@ -96,6 +59,7 @@ export type GitHubRepo = {
   forks_count: number;
   updated_at: string;
   html_url: string;
+  homepage?: string | null;
 };
 
 type RawRepo = GitHubRepo & { fork: boolean };
@@ -119,6 +83,7 @@ export function useGitHubRepos(user: string) {
     const ctrl = new AbortController();
     setState({ status: 'loading', repos: [], error: null });
 
+    const timeout = window.setTimeout(() => ctrl.abort(), 15_000);
     fetch(`https://api.github.com/users/${user}/repos?sort=updated&per_page=60&type=public`, {
       signal: ctrl.signal,
     })
@@ -138,9 +103,10 @@ export function useGitHubRepos(user: string) {
         });
       })
       .catch((err: unknown) => {
-        if (ignore || (err instanceof DOMException && err.name === 'AbortError')) return;
-        const error =
-          err instanceof Error && err.message === 'rate-limit'
+        if (ignore) return;
+        const error = ctrl.signal.aborted
+          ? 'GitHub took too long to respond. Please try again.'
+          : err instanceof Error && err.message === 'rate-limit'
             ? 'GitHub is rate-limiting public requests right now. Give it a moment and retry.'
             : err instanceof TypeError
               ? 'Could not reach GitHub. Check your connection and retry.'
@@ -148,10 +114,12 @@ export function useGitHubRepos(user: string) {
                 ? err.message
                 : 'Something went wrong while loading repositories.';
         setState({ status: 'error', repos: [], error });
-      });
+      })
+      .finally(() => clearTimeout(timeout));
 
     return () => {
       ignore = true;
+      clearTimeout(timeout);
       ctrl.abort();
     };
   }, [user, attempt]);
